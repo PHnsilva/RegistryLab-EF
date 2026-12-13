@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "diagram": "deployment",
+  "title": "RegistryLab-EF — implantação local",
+  "environment": "Desenvolvimento local",
+  "summary": "API ASP.NET Core acessada localmente; EF Core grava em arquivo SQLite no mesmo ambiente.",
+  "nodes": [
+    { "id": "computer", "name": "Computador local", "technology": ".NET 10 SDK" }
+  ],
+  "people": [
+    { "id": "developer", "name": "Pessoa desenvolvedora", "responsibility": "Opera a API por Swagger ou cliente HTTP.", "role": "user" }
+  ],
+  "instances": [
+    { "id": "api", "parent": "computer", "kind": "container", "role": "web", "name": "RegistryLab-EF API", "responsibility": "Expõe o CRUD e aplica validação e hash de senha.", "technology": "ASP.NET Core 10, EF Core 10" },
+    { "id": "sqlite", "parent": "computer", "kind": "container", "role": "database", "name": "Banco local", "responsibility": "Persiste os cadastros em um arquivo relacional.", "technology": "SQLite" }
+  ],
+  "relationships": [
+    { "from": "developer", "to": "api", "label": "HTTP local", "technology": "Swagger ou cliente HTTP" },
+    { "from": "api", "to": "sqlite", "label": "Consulta e gravação", "technology": "EF Core" }
+  ]
+}

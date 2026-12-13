@@ -1,24 +1,21 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace CadastroApi.Dtos;
+namespace RegistryLab.EF.Api.Dtos;
 
 public class UsuarioUpdateRequest
 {
-    [StringLength(120)]
+    [StringLength(120, MinimumLength = 1)]
     public string? Nome { get; set; }
 
-    [StringLength(200)]
+    [StringLength(128, MinimumLength = 8)]
     public string? Senha { get; set; }
 
-    [StringLength(60)]
+    [StringLength(60, MinimumLength = 1)]
     public string? CodigoPessoa { get; set; }
-
-    [StringLength(200)]
-    public string? LembreteSenha { get; set; }
 
     [Range(0, 150)]
     public int? Idade { get; set; }
 
-    [StringLength(20)]
+    [StringLength(20, MinimumLength = 1)]
     public string? Sexo { get; set; }
 }

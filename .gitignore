@@ -53,6 +53,11 @@ Generated\ Files/
 [Bb]uild[Ll]og.*
 *.trx
 
+# Local SQLite data
+*.db
+*.db-shm
+*.db-wal
+
 # NUnit
 *.VisualState.xml
 TestResult.xml
