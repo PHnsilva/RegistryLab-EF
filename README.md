@@ -1,188 +1,75 @@
-# 🏷️ CRUD Usuários API (EF InMemory)
+# RegistryLab-EF
 
----
+API REST acadêmica para cadastro de usuários. O projeto demonstra **Entity Framework Core (EF Core)**, um ORM para mapear classes C# para tabelas relacionais, usando SQLite e migrations.
 
-## 🚧 Status do Projeto
+## O que este projeto demonstra
 
-Projeto acadêmico **concluído no escopo de CRUD de usuários com EF Core InMemory**. A implementação e as evidências ficam disponíveis para consulta e estudo; a persistência temporária e as limitações do exercício estão descritas abaixo.
+- operações CRUD com ASP.NET Core;
+- persistência relacional local em SQLite;
+- migrations do EF Core para versionar o esquema;
+- validação de entrada e índices únicos para e-mail e código de pessoa;
+- hash de senha com `PasswordHasher` do ASP.NET Core;
+- DTOs de resposta que não expõem a senha nem o hash;
+- Swagger disponível no ambiente de desenvolvimento.
 
-![Status](https://img.shields.io/badge/status-conclu%C3%ADdo-success?style=for-the-badge)
+É uma amostra acadêmica local. **Não implementa login, autenticação, autorização ou proteção contra abuso e não está pronta para produção.** Use somente dados fictícios.
 
-![.NET](https://img.shields.io/badge/.NET-8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-ASP.NET%20Core-239120?style=for-the-badge&logo=csharp&logoColor=white)
-![EF Core](https://img.shields.io/badge/EF%20Core-InMemory-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Swagger](https://img.shields.io/badge/Swagger-UI-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
-![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
+## Requisitos
 
----
+- Git;
+- .NET 10 SDK.
 
-## 📚 Índice
+O .NET 10 é a linha LTS escolhida para manter o projeto em uma versão com suporte vigente. Consulte a [política de suporte do .NET](https://learn.microsoft.com/dotnet/core/releases-and-support).
 
-- [Sobre o Projeto](#-sobre-o-projeto)
-- [Funcionalidades](#-funcionalidades)
-- [Tecnologias](#-tecnologias)
-- [Arquitetura](#arquitetura)
-- [Como Rodar Localmente](#-como-rodar-localmente)
-- [Rotas](#-rotas)
-- [Estrutura de Pastas](#-estrutura-de-pastas)
-- [Testes](#-testes)
-- [Licença](#-licença)
+## Executar
 
----
+Na raiz do repositório:
 
-## 📝 Sobre o Projeto
-
-API REST desenvolvida em **C# / ASP.NET Core (.NET 8)** para **cadastro de usuários** com persistência em **Entity Framework Core + InMemoryDatabase**.
-
-Campos cadastrados:
-
-- Nome
-- E-mail (**chave do recurso**)
-- Senha
-- Código de Pessoa
-- Lembrete de Senha
-- Idade
-- Sexo
-
-O `Program.cs` cria um usuário de exemplo a cada inicialização. Não há autenticação ou autorização; a entidade de usuário, incluindo `Senha`, é devolvida pelas operações de consulta. O exemplo é acadêmico e deve usar dados fictícios. Não existe projeto de testes automatizados nesta base.
-
-Swagger (local):
-
-- `http://localhost:5154/swagger`
-
----
-
-## ✨ Funcionalidades
-
-- Criar usuário (**POST**)
-- Listar todos os usuários (**GET**)
-- Buscar usuário por e-mail (**GET**)
-- Atualizar usuário por e-mail (**PUT**)
-- Atualização parcial por e-mail (**PATCH**)
-- Remover usuário por e-mail (**DELETE**)
-- Banco **InMemory** (dados reiniciam a cada execução)
-
----
-
-## 🛠 Tecnologias
-
-- **.NET 8**
-- **ASP.NET Core Web API**
-- **Entity Framework Core**
-- **EF Core InMemory Provider**
-- **Swagger / Swashbuckle**
-
----
-
-## Arquitetura
-
-Organização por responsabilidade:
-
-- **Controllers/**  
-  Endpoints HTTP (CRUD) e regras básicas de validação/resposta.
-
-- **Data/**  
-  `AppDbContext` (EF Core) configurado com **InMemoryDatabase**.
-
-- **Models/**  
-  Entidades do domínio (ex: `Usuario`).
-
-- **Dtos/**  
-  Contratos de entrada:
-  - `UsuarioCreateRequest` (POST/PUT)
-  - `UsuarioUpdateRequest` (PATCH)
-
----
-
-## 🔧 Como Rodar Localmente
-
-### Pré-requisitos
-
-- **.NET SDK 8**
-
-### Rodar a API
-
-A partir de um clone limpo:
-
-```bash
-git clone https://github.com/PHnsilva/crud-usuarios-ef-inmemory.git
-cd crud-usuarios-ef-inmemory/backend/CadastroApiEF/CadastroApi
-dotnet restore
-dotnet run
+```powershell
+dotnet restore RegistryLab.EF.sln
+dotnet run --project src/RegistryLab.EF.Api/RegistryLab.EF.Api.csproj
 ```
 
-A aplicação sobe em:
+Na primeira execução, a aplicação aplica as migrations e cria `registrylab-ef.db` ao lado do projeto. Não há seed automático. O arquivo SQLite é local e está no `.gitignore`.
 
-- `Now listening on: http://localhost:5154`
+Swagger: <http://localhost:5154/swagger>
 
-Acesse o Swagger:
+O arquivo [`RegistryLab.EF.Api.http`](src/RegistryLab.EF.Api/RegistryLab.EF.Api.http) contém exemplos de requisição com dados fictícios. O endereço de desenvolvimento está em `Properties/launchSettings.json`.
 
-- `http://localhost:5154/swagger`
+## Rotas
 
----
+Base: `/api/usuarios`
 
-## 🧭 Rotas
+| Método | Rota | Resultado |
+| --- | --- | --- |
+| `POST` | `/api/usuarios` | Cria um usuário; e-mail ou código repetido retorna `409`. |
+| `GET` | `/api/usuarios` | Lista usuários sem campos de senha. |
+| `GET` | `/api/usuarios/{email}` | Consulta pelo e-mail normalizado. |
+| `PUT` | `/api/usuarios/{email}` | Substitui os dados editáveis. |
+| `PATCH` | `/api/usuarios/{email}` | Altera somente os campos enviados. |
+| `DELETE` | `/api/usuarios/{email}` | Remove o cadastro. |
 
-Base:
+A senha só é aceita na entrada para gerar o hash. O modelo de resposta contém e-mail, nome, código de pessoa, idade e sexo.
 
-- `/api/Usuarios`
-
-Endpoints:
-
-- **POST** `/api/Usuarios` → cria usuário
-- **GET** `/api/Usuarios` → lista todos
-- **GET** `/api/Usuarios/{email}` → busca por e-mail
-- **PUT** `/api/Usuarios/{email}` → substitui dados do usuário
-- **PATCH** `/api/Usuarios/{email}` → atualiza parcialmente
-- **DELETE** `/api/Usuarios/{email}` → remove usuário
-
----
-
-## 📁 Estrutura de Pastas
+## Estrutura
 
 ```text
-CRUD-USUARIOS-EF-INMEMORY/
-├─ backend/
-│  ├─ CadastroApiEF/
-│  │  └─ CadastroApi/
-│  │     ├─ Controllers/
-│  │     │  └─ UsuariosController.cs
-│  │     ├─ Data/
-│  │     │  └─ AppDbContext.cs
-│  │     ├─ Dtos/
-│  │     │  ├─ UsuarioCreateRequest.cs
-│  │     │  └─ UsuarioUpdateRequest.cs
-│  │     ├─ Models/
-│  │     │  └─ Usuario.cs
-│  │     ├─ Properties/
-│  │     │  └─ launchSettings.json
-│  │     ├─ Program.cs
-│  │     ├─ CadastroApi.csproj
-│  │     ├─ CadastroApi.http
-│  │     ├─ appsettings.json
-│  │     └─ appsettings.Development.json
-│  └─ testes_Swagger/
-│     └─ testes_Swagger.pdf
-├─ .gitignore
-├─ LICENSE
-└─ README.md
-
+src/RegistryLab.EF.Api/   API, domínio, DTOs, contexto e migrations
+docs/                    escopo, arquitetura, segurança e diagrama
+.github/workflows/       build no GitHub Actions
+RegistryLab.EF.sln       solução .NET
 ```
 
----
+Detalhes: [escopo e aceite](docs/escopo.md), [arquitetura](docs/arquitetura.md), [segurança e limites](docs/seguranca.md) e [diagrama de implantação](docs/diagrams/implantacao.png).
 
-## 🧪 Testes
+## Compilar
 
-Os testes do CRUD foram executados via **Swagger UI** e documentados em PDF:
+```powershell
+dotnet build RegistryLab.EF.sln --configuration Release
+```
 
-- [Relatório de testes manuais](backend/testes_Swagger/testes_Swagger.pdf). Esse artefato registra uma execução anterior, sem comprovar o estado atual.
+O workflow do GitHub compila a solução em pull requests e em alterações na branch principal. As evidências em PDF da versão anterior foram retiradas porque continham dados pessoais; esta revisão não as trata como evidência atual.
 
-Para compilar, execute `dotnet build` na pasta `backend/CadastroApiEF/CadastroApi`. Para conferir o CRUD manualmente, use dados fictícios e verifique 201 na criação, 409 para e-mail duplicado, 404 para recurso ausente e 204 na exclusão. O provider InMemory não reproduz todas as restrições de um banco relacional.
+## Licença
 
-## Contribuição
-
-Abra uma branch e um pull request com a mudança e sua validação. Preserve o e-mail como chave e informe qualquer alteração no contrato HTTP.
-
-## 📄 Licença
-
-Este projeto está sob a licença **MIT**. Veja o arquivo [LICENSE](LICENSE).
+MIT. Consulte [LICENSE](LICENSE).
